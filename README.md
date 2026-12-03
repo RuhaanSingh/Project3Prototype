@@ -84,15 +84,20 @@ The Reverse card touched six model classes. This list comes from
 | `Deck` | Raul | Standard deck is 44 cards (one Reverse per color); `Deck.standard(Random)` factory; `REVERSES_PER_COLOR` and `STANDARD_SIZE` constants |
 | `GameModel` | Raul | `playCard` reverses the waiting players before passing the turn and returns `REVERSED` |
 
-Unchanged: `GameSnapshot`, `GameListener`, `Player`, `CardColor`,
-`ConsoleView`, `GameController`, `TurnaboutMain`.
+Unchanged by the Reverse feature: `GameSnapshot`, `GameListener`, `Player`,
+`CardColor`, `ConsoleView`. `GameController` and `TurnaboutMain` changed
+afterwards (Toby): a message for `REVERSED`, play again, and a seed argument
+for the demo.
 
 **Compared with our Deliverable 3 prediction:**
 
 - **Matched:** `LinkedQueue`, `Card`, `Deck`, and `GameModel` changed, as
-  predicted. `GameController`, `TurnaboutMain`, `GameListener`,
-  `GameSnapshot`, `Player`, and `CardColor` did not change, as predicted.
+    predicted. `GameListener`, `GameSnapshot`, `Player`, and `CardColor` did
+  not change, as predicted.
 - **Did not match:**
+    - `GameController` changed; we predicted it wouldn't. It needed a
+      message for the new `MoveResult.REVERSED` value. (`TurnaboutMain` also
+      changed, but for the demo seed, not for Reverse.)
     - `MoveResult` changed; we predicted it wouldn't. We added `REVERSED`
       so the controller can tell a Reverse apart from a normal play.
     - `LinkedStack` is a new class. The prediction said `reverse()` would use
@@ -156,15 +161,22 @@ had to move across the model/view line to make the game run.
 | Should the controller or the model decide whether a play is legal? | **Solved:** the model decides and returns a `MoveResult`; the controller only checks that input is a number. |
 | How do we test the model with no console? | **Solved:** tests register a recording listener instead of a view. |
 | How do we test code that uses randomness? | **Solved:** `Deck(List<Card>, Random)` takes a fixed card order, so tests know every hand. |
-| How do we reverse the queue, including the tail reference? | **Still open.** Needed for our change feature in Deliverable 4. |
+| How do we reverse the queue, including the tail reference? | **Solved in Deliverable 4:** `reverse()` dequeues everything onto a `LinkedStack` and pops it back, using only `enqueue`/`dequeue`, so `tail` stays correct. |
 
 ### What doesn't work yet?
 
-- **The illegal-play message says "must match the top card by color or
-  number",** which is not quite right for a Reverse card (a Reverse matches by
-  color or another Reverse).
+All 118 tests in `test/` pass, the seeded demo (`demo/demo-input.txt`) runs
+to "Ana wins!", and random bad input to `playCard` and `drawCard` (wrong or
+null names, negative or huge card numbers, moves before the start or after a
+win) never throws. One thing is still off:
+
 - **The result message still prints below the next player's board** instead
-  of above it (carried over from Deliverable 3).
+  of above it ("Card played." appears after Ben's board, not before it).
+  Carried over from Deliverable 3; it's a controller/view ordering issue, not a
+  model bug.
+
+(The illegal-play message now mentions Reverse; Toby fixed it in the
+controller.)
 
 ## Next Steps
 
