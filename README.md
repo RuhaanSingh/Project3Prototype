@@ -8,14 +8,14 @@ our own linked queue: the player who just went moves to the back of the line.
 CS 2114 · Project 3 · Deliverable 3 (First Prototype)
 Group: Raul, Ruhaan, Toby
 
-## How to run
+## How to compile and run
 
 Source files are in `src/turnabout/`, split into three packages:
 `turnabout.model`, `turnabout.view`, and `turnabout.controller`. Tests are in
 `test/turnabout/`. All commands below are run from the project folder (the
 one with this README) and were checked with Java 17 on macOS.
 
-**Compile and play the game**
+### Compile and play the game
 
 ```
 javac -d out $(find src -name "*.java")
@@ -25,7 +25,7 @@ java -cp out turnabout.controller.TurnaboutMain
 Enter the number of players and their names. On your turn, type a card number
 to play it, or `D` to draw. Closing input (Ctrl+D) ends the game.
 
-**Compile and run the tests**
+### Compile and run the tests
 
 The tests use the course's `student.TestCase`, which comes in `student.jar`
 (it also contains JUnit 4). Copy `student.jar` into the project folder first
@@ -45,7 +45,9 @@ and never create a `ConsoleView`. This shows the model runs on its own.
 `ConsoleViewTest` drives the view with a `Scanner` over a fixed string and a
 `PrintStream` over a byte buffer.
 
-**Repeatable game.** `java -cp out turnabout.controller.TurnaboutMain 25`
+### Repeatable game
+
+`java -cp out turnabout.controller.TurnaboutMain 25`
 (an optional number) seeds the shuffle, so the same game is dealt every time.
 `demo/demo-input.txt` is a scripted run of that seeded game; see "The
 3-minute demo path" under Next Steps.
@@ -54,11 +56,13 @@ and never create a `ConsoleView`. This shows the model runs on its own.
 
 | Package | Classes |
 | --- | --- |
-| `turnabout.model` | `LinkedQueue`, `LinkedStack` ,`Card`, `CardColor`, `Deck`, `Player`, `GameModel`, `GameSnapshot`, `MoveResult`, `GameListener` |
+| `turnabout.model` | `LinkedQueue`, `LinkedStack`, `Card`, `CardColor`, `Deck`, `Player`, `GameModel`, `GameSnapshot`, `MoveResult`, `GameListener` |
 | `turnabout.view` | `ConsoleView` |
 | `turnabout.controller` | `GameController`, `TurnaboutMain` |
-| Tests (`test/turnabout/model`) | `LinkedQueueTest`, `DeckTest`, `PlayerTest`, `GameModelTest`, `CardTest`, `GameSnapshotTest`,  `DeckReverseTest`, `GameModelReverseTest` |
+| Tests (`test/turnabout/model`) | `LinkedQueueTest`, `LinkedQueueReverseTest`, `LinkedStackTest`, `DeckTest`, `DeckReverseTest`, `PlayerTest`, `GameModelTest`, `GameModelReverseTest`, `CardTest`, `GameSnapshotTest` |
 | Tests (`test/turnabout/view`) | `ConsoleViewTest` |
+| Tests (`test/turnabout/controller`) | `GameControllerTest`, `TurnaboutMainTest` |
+| Other folders | `demo/` (scripted demo input), `writeups/` (one writeup per teammate) |
 
 Nothing in `turnabout.model` imports `turnabout.view` or
 `turnabout.controller`, so the model never depends on the view. The view learns about changes
@@ -317,6 +321,7 @@ One row per class and test file. Each owner fills in their own How column.
 | `LinkedStackTest.java`  | Ruhaan | GenAI-assisted: written with Claude Code from our contract; now in `test/` and passing against `LinkedStack`. |
 | `LinkedQueueReverseTest.java`  | Ruhaan | GenAI-assisted: written with Claude Code from our contract; now in `test/` and passing against `reverse()`. |
 | `README.md` | Raul, Ruhaan | Raul: drafted with GenAI (Claude). Ruhaan: How to run section and this table, drafted with Claude Code; commands were run before writing them down. |
+
 ## GenAI note
 
 **Raul:** I completed the mayorty of the classes that where corresponded to me, after doing an initial version I gave Claude the files that I wrote and told it to give me what I had done wrong and how to fix it, after reviewed I commited the changes.
