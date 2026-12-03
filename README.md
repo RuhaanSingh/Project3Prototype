@@ -198,10 +198,9 @@ Written by Toby after running everything. Facts come first; anything marked
 - `LinkedStackTest` and `LinkedQueueReverseTest` moved out of `test-pending/`
   into `test/turnabout/model/`; both pass against Raul's `LinkedStack` and
   `reverse()`.
-- **Not verified against the real `student.jar`.** It is not in the repo and
-  Toby didn't have it, so the tests were run with JUnit 4.13.2 and a
-  one-line stand-in for `student.TestCase`. Someone with `student.jar`
-  should re-run the command in How to run.
+- **Verified against the real `student.jar`** from a fresh clone on JDK 17:
+  `OK (118 tests)`. On Java 26 `student.jar` fails with "Setting a Security
+  Manager is not supported" (the JDK removed it), so run the tests on Java 17.
 - `PlayerTest` covers the real `Player` API (`addCard`, `removeCard`, and
   `getHand` is read-only). `Player` has no `getCard`, `playCard` or
   `handSize`, so there are no tests for those.
@@ -213,9 +212,7 @@ Written by Toby after running everything. Facts come first; anything marked
    `playCard`, before the controller can print its message. Proposal
    [team decides]: have the view print the board only when the controller
    asks for it, or have the message travel in the snapshot.
-2. **Re-run the tests with the real `student.jar`** and fix anything that
-   differs.
-3. **Stretch goal work, if any is committed** (next section).
+2. **Stretch goal work, if any is committed** (next section).
 4. **Final play-test** of the demo path below on the machine we present from.
 5. **Finish the attribution table:** Raul still has `[fill in ...]` cells.
 
