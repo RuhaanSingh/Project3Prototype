@@ -10,6 +10,12 @@ public enum MoveResult {
      * so the other player goes next. Not returned if it was the last card (WON).
      */
     REVERSED,
+    /**
+     * A Skip card was played: the next player lost their turn and the turn
+     * passed to the player after them. With 2 players the same player goes
+     * again. Not returned if it was the last card (WON).
+     */
+    SKIPPED,
     /** A card was played and that player's hand is now empty. The game is over. */
     WON,
     /** The player drew a card and the turn passed. */

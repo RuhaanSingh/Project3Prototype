@@ -84,6 +84,7 @@ public class GameControllerTest extends TestCase {
             }
         }
         assertEquals("Direction reversed!", GameController.messageFor(MoveResult.REVERSED));
+        assertEquals("Next player skipped!", GameController.messageFor(MoveResult.SKIPPED));
     }
 
     public void testNullArgumentsRejected() {
@@ -155,5 +156,42 @@ public class GameControllerTest extends TestCase {
         assertTrue(out, out.contains("Direction reversed!"));
         assertTrue(out.contains("Turn: Cy"));
         assertTrue(out.contains("Up next: Ben"));
+    }
+
+    public void testResultMessagePrintsBeforeNextBoard() {
+        // Ana plays RED 1 on RED 9: "Card played." must come before Ben's board.
+        String out = run(deck(num(CardColor.RED, 9)), "2\nAna\nBen\n1\n");
+        int played = out.indexOf("Card played.");
+        int benBoard = out.indexOf("Turn: Ben");
+        assertTrue(out, played >= 0 && benBoard > played);
+        assertEquals(1, count(out, "Turn: Ana"));
+    }
+
+    public void testRejectedMoveDoesNotReprintBoard() {
+        String out = run(deck(num(CardColor.GREEN, 9)), "2\nAna\nBen\n1\nabc\n");
+        assertEquals(1, count(out, "Turn: Ana"));
+    }
+
+    public void testSkipMessageAndOrder() {
+        // 3 players: Ana plays her Skip, so Ben loses his turn and Cy goes.
+        List<Card> order = new ArrayList<>();
+        Card[][] hands = {
+            {Card.skip(CardColor.RED), num(CardColor.RED, 1), num(CardColor.RED, 2),
+                num(CardColor.RED, 3), num(CardColor.RED, 4)},
+            {num(CardColor.BLUE, 1), num(CardColor.BLUE, 2), num(CardColor.BLUE, 3),
+                num(CardColor.BLUE, 4), num(CardColor.BLUE, 5)},
+            {num(CardColor.GREEN, 1), num(CardColor.GREEN, 2), num(CardColor.GREEN, 3),
+                num(CardColor.GREEN, 4), num(CardColor.GREEN, 5)}};
+        for (int r = 0; r < 5; r++) {
+            for (Card[] h : hands) {
+                order.add(h[r]);
+            }
+        }
+        order.add(num(CardColor.RED, 9));
+        String out = run(new Deck(order, new Random(1)), "3\nAna\nBen\nCy\n1\n");
+        assertTrue(out, out.contains("Next player skipped!"));
+        assertTrue(out.indexOf("Next player skipped!") < out.indexOf("Turn: Cy"));
+        assertTrue(out.contains("Up next: Ana"));
+        assertFalse(out.contains("Turn: Ben"));
     }
 }

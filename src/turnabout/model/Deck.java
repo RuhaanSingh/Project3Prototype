@@ -18,16 +18,24 @@ public class Deck
     /** Reverse cards of each color in the standard deck. */
     public static final int REVERSES_PER_COLOR = 1;
 
-    /** Cards in the standard deck: 40 number cards plus 4 Reverse cards. */
-    public static final int STANDARD_SIZE = 40 + 4 * REVERSES_PER_COLOR;
+    /** Skip cards of each color in the standard deck. */
+    public static final int SKIPS_PER_COLOR = 1;
+
+    /**
+     * Cards in the standard deck: 40 number cards plus 4 Reverse cards and
+     * 4 Skip cards.
+     */
+    public static final int STANDARD_SIZE =
+        40 + 4 * REVERSES_PER_COLOR + 4 * SKIPS_PER_COLOR;
 
     private final List<Card> drawPile = new ArrayList<>();
     private final List<Card> discardPile = new ArrayList<>();
     private final Random rng;
 
     /**
-     * Builds the standard 44-card deck (4 colors x numbers 0-9, plus one
-     * Reverse card of each color) and shuffles it. Same as standard(rng).
+     * Builds the standard 48-card deck (4 colors x numbers 0-9, plus one
+     * Reverse card and one Skip card of each color) and shuffles it. Same
+     * as standard(rng).
      *
      * @param rng the random source used to shuffle
      * @throws IllegalArgumentException if rng is null
@@ -48,6 +56,10 @@ public class Deck
             for (int r = 0; r < REVERSES_PER_COLOR; r++)
             {
                 drawPile.add(Card.reverse(color));
+            }
+            for (int k = 0; k < SKIPS_PER_COLOR; k++)
+            {
+                drawPile.add(Card.skip(color));
             }
         }
         Collections.shuffle(drawPile, rng);
@@ -86,7 +98,7 @@ public class Deck
     }
 
     /**
-     * Builds the standard shuffled 44-card deck.
+     * Builds the standard shuffled 48-card deck.
      *
      * @param rng the random source used to shuffle
      * @return a new standard deck

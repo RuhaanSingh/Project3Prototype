@@ -113,8 +113,8 @@ public class GameModel
     /**
      * Deals HAND_SIZE cards to each player one at a time, flips the
      * starting card, gives the first turn to the first player added, and
-     * notifies listeners. A Reverse flipped as the starting card is a
-     * normal top card; the order is not reversed.
+     * notifies listeners. A Reverse or Skip flipped as the starting card is
+     * a normal top card; it has no effect on the turn order.
      *
      * @throws IllegalStateException if the game has already started or
      *         there are fewer than MIN_PLAYERS players
@@ -154,12 +154,14 @@ public class GameModel
      * If the card was the player's last one, they win (WON) and the order
      * is not changed. Otherwise a Reverse card reverses the waiting players,
      * then the current player is re-enqueued at the back and the front
-     * player becomes current (REVERSED); any other card just passes the
-     * turn (PLAYED).
+     * player becomes current (REVERSED). A Skip card passes the turn twice,
+     * so the next player loses their turn (SKIPPED); with 2 players the
+     * same player goes again. Any other card just passes the turn (PLAYED).
      *
      * @param playerName the player trying to play; null is NOT_YOUR_TURN
      * @param cardIndex the 0-based position of the card in the hand
-     * @return PLAYED, REVERSED, WON, or the reason the move was rejected
+     * @return PLAYED, REVERSED, SKIPPED, WON, or the reason the move was
+     *         rejected
      */
     public MoveResult playCard(String playerName, int cardIndex)
     {
@@ -196,6 +198,13 @@ public class GameModel
             advanceTurn();
             notifyListeners();
             return MoveResult.REVERSED;
+        }
+        if (played.isSkip())
+        {
+            advanceTurn();
+            advanceTurn();
+            notifyListeners();
+            return MoveResult.SKIPPED;
         }
         advanceTurn();
         notifyListeners();

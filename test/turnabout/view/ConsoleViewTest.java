@@ -32,6 +32,16 @@ public class ConsoleViewTest extends TestCase
     }
 
     /**
+     * Sends the snapshot to a new view and asks it to print the board.
+     */
+    private void board(GameSnapshot snap)
+    {
+        ConsoleView view = viewReading("");
+        view.gameChanged(snap);
+        view.showBoard();
+    }
+
+    /**
      * Makes a view that reads the given text.
      */
     private ConsoleView viewReading(String text)
@@ -86,7 +96,7 @@ public class ConsoleViewTest extends TestCase
         assertTrue(thrown instanceof IllegalArgumentException);
     }
 
-    // ---- gameChanged ----
+    // ---- gameChanged / showBoard ----
 
     /**
      * A normal board shows the turn, who is next, the top card, and the
@@ -97,7 +107,8 @@ public class ConsoleViewTest extends TestCase
         List<Card> hand = new ArrayList<Card>();
         hand.add(new Card(CardColor.RED, 3));
         hand.add(Card.reverse(CardColor.BLUE));
-        viewReading("").gameChanged(new GameSnapshot("Ann", "Ben",
+        hand.add(Card.skip(CardColor.YELLOW));
+        board(new GameSnapshot("Ann", "Ben",
             Card.reverse(CardColor.GREEN), hand, null));
         String out = printed();
         assertTrue(out.contains("Turn: Ann\n"));
@@ -105,6 +116,7 @@ public class ConsoleViewTest extends TestCase
         assertTrue(out.contains("Top card: GREEN REVERSE\n"));
         assertTrue(out.contains("  1. RED 3\n"));
         assertTrue(out.contains("  2. BLUE REVERSE\n"));
+        assertTrue(out.contains("  3. YELLOW SKIP\n"));
         assertFalse(out.contains("wins"));
     }
 
@@ -113,8 +125,55 @@ public class ConsoleViewTest extends TestCase
      */
     public void testGameChangedNull()
     {
-        viewReading("").gameChanged(null);
+        ConsoleView view = viewReading("");
+        view.gameChanged(null);
+        view.showBoard();
         assertEquals("", printed());
+    }
+
+    /**
+     * gameChanged alone prints nothing; the board waits for showBoard.
+     */
+    public void testGameChangedDoesNotPrint()
+    {
+        viewReading("").gameChanged(new GameSnapshot("Ann", "Ben",
+            new Card(CardColor.RED, 1), new ArrayList<Card>(), null));
+        assertEquals("", printed());
+    }
+
+    /**
+     * showBoard prints each state once: a second call prints nothing, so
+     * the winner is announced exactly once.
+     */
+    public void testShowBoardOnlyOncePerState()
+    {
+        ConsoleView view = viewReading("");
+        view.showBoard();
+        assertEquals("", printed());
+        view.gameChanged(new GameSnapshot("Ann", "Ben",
+            new Card(CardColor.RED, 1), new ArrayList<Card>(), "Ann"));
+        view.showBoard();
+        view.showBoard();
+        String out = printed();
+        assertEquals(out.indexOf("Ann wins!"), out.lastIndexOf("Ann wins!"));
+        assertTrue(out.contains("Ann wins!"));
+    }
+
+    /**
+     * Only the latest state is printed if several arrive before showBoard.
+     */
+    public void testShowBoardUsesLatestState()
+    {
+        ConsoleView view = viewReading("");
+        view.gameChanged(new GameSnapshot("Ann", "Ben",
+            new Card(CardColor.RED, 1), new ArrayList<Card>(), null));
+        view.gameChanged(new GameSnapshot("Ben", "Ann",
+            Card.skip(CardColor.BLUE), new ArrayList<Card>(), null));
+        view.showBoard();
+        String out = printed();
+        assertTrue(out.contains("Turn: Ben\n"));
+        assertTrue(out.contains("Top card: BLUE SKIP\n"));
+        assertFalse(out.contains("Turn: Ann"));
     }
 
     /**
@@ -124,7 +183,7 @@ public class ConsoleViewTest extends TestCase
     {
         List<Card> hand = new ArrayList<Card>();
         hand.add(new Card(CardColor.RED, 3));
-        viewReading("").gameChanged(new GameSnapshot("Ann", "Ben",
+        board(new GameSnapshot("Ann", "Ben",
             Card.reverse(CardColor.RED), hand, "Ann"));
         String out = printed();
         assertTrue(out.contains("Ann wins!\n"));
@@ -138,7 +197,7 @@ public class ConsoleViewTest extends TestCase
      */
     public void testGameChangedEmptyHand()
     {
-        viewReading("").gameChanged(new GameSnapshot("Ann", "Ben",
+        board(new GameSnapshot("Ann", "Ben",
             new Card(CardColor.RED, 1), new ArrayList<Card>(), null));
         String out = printed();
         assertTrue(out.contains("Your hand:\n"));
@@ -156,7 +215,7 @@ public class ConsoleViewTest extends TestCase
             sb.append('x');
         }
         String longName = sb.toString();
-        viewReading("").gameChanged(new GameSnapshot(longName, longName,
+        board(new GameSnapshot(longName, longName,
             new Card(CardColor.RED, 1), new ArrayList<Card>(), null));
         assertTrue(printed().contains("Turn: " + longName + "\n"));
     }

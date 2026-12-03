@@ -207,4 +207,69 @@ public class CardTest extends TestCase
         assertEquals("YELLOW REVERSE",
             Card.reverse(CardColor.YELLOW).toString());
     }
+
+    // ---- Skip card ----
+
+    /**
+     * The skip factory makes a Skip card for every color, with number -1.
+     */
+    public void testSkipFactory()
+    {
+        for (CardColor color : CardColor.values())
+        {
+            Card c = Card.skip(color);
+            assertTrue(c.isSkip());
+            assertFalse(c.isReverse());
+            assertEquals(color, c.getColor());
+            assertEquals(-1, c.getNumber());
+        }
+        assertFalse(red7.isSkip());
+        assertFalse(redReverse.isSkip());
+    }
+
+    /**
+     * The skip factory rejects a null color.
+     */
+    public void testSkipFactoryNull()
+    {
+        Exception thrown = null;
+        try
+        {
+            Card.skip(null);
+        }
+        catch (Exception e)
+        {
+            thrown = e;
+        }
+        assertTrue(thrown instanceof IllegalArgumentException);
+    }
+
+    /**
+     * A Skip matches its own color and any other Skip, but not a number
+     * card or Reverse of another color.
+     */
+    public void testSkipMatches()
+    {
+        Card redSkip = Card.skip(CardColor.RED);
+        assertTrue(redSkip.matches(red7));
+        assertTrue(red7.matches(redSkip));
+        assertTrue(redSkip.matches(redReverse));
+        assertTrue(redSkip.matches(Card.skip(CardColor.BLUE)));
+        assertFalse(redSkip.matches(Card.reverse(CardColor.BLUE)));
+        assertFalse(Card.reverse(CardColor.BLUE).matches(redSkip));
+        for (int n = 0; n <= 9; n++)
+        {
+            assertFalse(redSkip.matches(new Card(CardColor.BLUE, n)));
+            assertFalse(new Card(CardColor.BLUE, n).matches(redSkip));
+        }
+        assertFalse(redSkip.matches(null));
+    }
+
+    /**
+     * toString shows the color and SKIP.
+     */
+    public void testSkipToString()
+    {
+        assertEquals("GREEN SKIP", Card.skip(CardColor.GREEN).toString());
+    }
 }

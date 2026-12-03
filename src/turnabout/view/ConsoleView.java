@@ -18,6 +18,7 @@ public class ConsoleView implements GameListener
 {
     private final Scanner in;
     private final PrintStream out;
+    private GameSnapshot pending;
 
     /**
      * Creates a console view.
@@ -38,19 +39,36 @@ public class ConsoleView implements GameListener
     }
 
     /**
-     * Prints the board for a new game state: whose turn it is, who is up
-     * next, the top card, and the current hand numbered from 1. If there
-     * is a winner, prints that instead of the hand.
+     * Remembers the new game state so the next showBoard() call prints it.
+     * Nothing is printed here, so the controller can print the result of a
+     * move (such as "Card played.") before the next player's board.
      *
      * @param snapshot the new state, ignored if null
      */
     @Override
     public void gameChanged(GameSnapshot snapshot)
     {
-        if (snapshot == null)
+        if (snapshot != null)
+        {
+            pending = snapshot;
+        }
+    }
+
+    /**
+     * Prints the board for the latest state from gameChanged: whose turn it
+     * is, who is up next, the top card, and the current hand numbered from
+     * 1. If there is a winner, prints that instead of the hand. Each state
+     * is printed at most once, so the winner is announced exactly once and
+     * a rejected move does not reprint the same board.
+     */
+    public void showBoard()
+    {
+        if (pending == null)
         {
             return;
         }
+        GameSnapshot snapshot = pending;
+        pending = null;
         out.println();
         out.println("------------------------------");
         if (snapshot.getWinnerName() != null)

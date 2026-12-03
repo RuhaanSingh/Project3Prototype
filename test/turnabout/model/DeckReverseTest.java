@@ -8,7 +8,7 @@ import java.util.Set;
 import student.TestCase;
 
 /**
- * Tests for Reverse cards in Deck (the 44-card standard deck).
+ * Tests for Reverse and Skip cards in Deck (the 48-card standard deck).
  *
  * @author Raul (GenAI-assisted, see README)
  * @version Nov 2026
@@ -28,10 +28,10 @@ public class DeckReverseTest extends TestCase
         return cards;
     }
 
-    public void testStandardDeckHas44Cards()
+    public void testStandardDeckHas48Cards()
     {
-        assertEquals(44, Deck.STANDARD_SIZE);
-        assertEquals(44, drawAll(Deck.standard(new Random(7))).size());
+        assertEquals(48, Deck.STANDARD_SIZE);
+        assertEquals(48, drawAll(Deck.standard(new Random(7))).size());
     }
 
     public void testConstructorBuildsSameDeckAsStandard()
@@ -44,7 +44,7 @@ public class DeckReverseTest extends TestCase
         Set<String> numbers = new HashSet<String>();
         for (Card c : drawAll(Deck.standard(new Random(3))))
         {
-            if (!c.isReverse())
+            if (!c.isReverse() && !c.isSkip())
             {
                 numbers.add(c.toString());
             }
@@ -67,6 +67,23 @@ public class DeckReverseTest extends TestCase
             assertEquals(Deck.REVERSES_PER_COLOR, count);
         }
         assertEquals(1, Deck.REVERSES_PER_COLOR);
+    }
+
+    public void testOneSkipPerColor()
+    {
+        int[] perColor = new int[CardColor.values().length];
+        for (Card c : drawAll(Deck.standard(new Random(11))))
+        {
+            if (c.isSkip())
+            {
+                perColor[c.getColor().ordinal()]++;
+            }
+        }
+        for (int count : perColor)
+        {
+            assertEquals(Deck.SKIPS_PER_COLOR, count);
+        }
+        assertEquals(1, Deck.SKIPS_PER_COLOR);
     }
 
     public void testStandardNullRandomThrows()

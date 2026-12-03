@@ -28,6 +28,7 @@ public class GameController {
             return;
         }
         while (model.isActive()) {
+            view.showBoard(); // after the last move's message, so it reads in order
             String name = model.getSnapshot().getCurrentName();
             String line = view.readLine(name + ", enter a card number, or D to draw: ");
             if (line == null) {
@@ -48,6 +49,7 @@ public class GameController {
             }
             show(model.playCard(name, number - 1)); // screen is 1-based, model is 0-based
         }
+        view.showBoard(); // the winner's board, printed once
     }
 
     /** @return false if input closed before the game could start */
@@ -109,6 +111,8 @@ public class GameController {
                 return "Card played.";
             case REVERSED:
                 return "Direction reversed!";
+            case SKIPPED:
+                return "Next player skipped!";
             case DREW:
                 return "You drew a card.";
             case NOTHING_TO_DRAW:
@@ -116,7 +120,7 @@ public class GameController {
             case NOT_YOUR_TURN:
                 return "It is not your turn.";
             case ILLEGAL_PLAY:
-                return "That card must match the top card by color or number (a Reverse matches a Reverse).";
+                return "That card must match the top card by color or number (a Reverse matches a Reverse, a Skip matches a Skip).";
             case BAD_INDEX:
                 return "No card with that number in your hand.";
             case GAME_NOT_ACTIVE:
